@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Живые карточки: Учим животных!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF6B8B;
+            --secondary: #6AC5F2;
+            --accent: #FFD166;
+            --success: #06D6A0;
+            --dark: #26547C;
+            --light: #FFFCF9;
+            --shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', 'Arial Rounded MT Bold', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #FFE6F0 0%, #E6F7FF 50%, #FFF6E6 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Анимированный фон */
+        .bg-animals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+            pointer-events: none;
+        }
+        
+        .animal-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+        
+        /* Приветственное сообщение */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 107, 139, 0.95), rgba(106, 197, 242, 0.95));
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+        
+        .welcome-container {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 95%;
+            border: 8px solid var(--accent);
+            transform: scale(0.9);
+            animation: welcomePop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        @keyframes welcomePop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .welcome-title {
+            font-size: 2.2rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 900;
+            position: relative;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary) 20%, var(--secondary) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .welcome-title::before {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 10%;
+            width: 80%;
+            height: 8px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+            border-radius: 4px;
+            opacity: 0.6;
+            z-index: -1;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.4rem;
+            color: var(--dark);
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-align: center;
+            font-weight: 600;
+            padding: 0 10px;
+        }
+        
+        .welcome-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            animation: bounce 2s infinite alternate;
+            text-align: center;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.1); }
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, var(--success), #0ACF83);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            width: auto;
+            min-width: 250px;
+            align-self: center;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #0ACF83, var(--success));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 14px 0 rgba(0,0,0,0.15);
+        }
+        
+        .start-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
+        
+        .start-btn .btn-emoji {
+            animation: pulseIcon 1.5s infinite alternate;
+        }
+        
+        @keyframes pulseIcon {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+        
+        .welcome-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        /* Основной контейнер */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            height: calc(100vh - 30px);
+            padding: 10px 0;
+        }
+        
+        /* Заголовок и прогресс бар */
+        .header {
+            text-align: center;
+            width: 100%;
+            margin-bottom: 10px;
+            display: none; /* Скрыт по умолчанию */
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            padding: 8px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--dark);
+        }
+        
+        .progress-bar {
+            height: 18px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 12px;
+            width: 12.5%;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        /* Карточка */
+        .card-container {
+            perspective: 1200px;
+            width: 100%;
+            height: 45vh;
+            min-height: 280px;
+            max-height: 350px;
+            margin: 10px 0;
+            display: none; /* Скрыт по умолчанию */
+        }
+        
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, var(--light) 0%, #f0f9ff 100%);
+            border: 6px solid var(--secondary);
+            color: var(--dark);
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff8eab 100%);
+            color: white;
+            transform: rotateY(180deg);
+            border: 6px solid var(--accent);
+        }
+        
+        .term {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            color: var(--dark);
+            position: relative;
+            z-index: 2;
+            line-height: 1.2;
+        }
+        
+        .definition {
+            font-size: 1.6rem;
+            line-height: 1.3;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: wiggle 2s infinite alternate;
+        }
+        
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50% { transform: rotate(5deg) scale(1.1); }
+        }
+        
+        .hint {
+            position: absolute;
+            bottom: 15px;
+            color: rgba(0,0,0,0.6);
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.8);
+            padding: 6px 12px;
+            border-radius: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        /* Кнопки */
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+            display: none; /* Скрыт по умолчанию */
+        }
+        
+        .btn {
+            padding: 14px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            min-width: 120px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .btn-next {
+            background: linear-gradient(to right, var(--success), #0ACF83);
+            color: white;
+        }
+        
+        .btn-prev {
+            background: linear-gradient(to right, #9D4EDD, #7B2CBF);
+            color: white;
+        }
+        
+        .btn-flip {
+            background: linear-gradient(to right, var(--accent), #FFC145);
+            color: var(--dark);
+        }
+        
+        .btn-emoji {
+            font-size: 1.2rem;
+        }
+        
+        /* Счетчик и достижения */
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+            justify-content: center;
+            display: none; /* Скрыт по умолчанию */
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+            flex: 1;
+            text-align: center;
+            border: 3px solid var(--secondary);
+            max-width: 140px;
+        }
+        
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 3px;
+        }
+        
+        .stat-label {
+            color: var(--dark);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        /* Конфетти */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            top: -20px;
+            opacity: 0;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        /* Анимация салюта */
+        @keyframes firework {
+            0% { transform: translate(var(--x), var(--initialY)); width: var(--size); opacity: 1; }
+            50% { width: 0.5vmin; opacity: 1; }
+            100% { width: var(--size); opacity: 0; transform: translate(var(--x), var(--finalY)); }
+        }
+        
+        .firework {
+            position: absolute;
+            width: var(--size);
+            aspect-ratio: 1;
+            background: radial-gradient(circle, var(--c1) var(--size-1), var(--c2) var(--size-1), var(--c3) var(--size), transparent var(--size-2)) no-repeat;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: firework 2s forwards;
+        }
+        
+        /* Сообщение о завершении */
+        .completion-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 2000;
+            border: 6px solid var(--accent);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 400px;
+            width: 90%;
+            display: none; /* Скрыто до завершения */
+        }
+        
+        .completion-message.show {
+            transform: translate(-50%, -50%) scale(1);
+            display: block;
+        }
+        
+        .completion-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 var(--accent);
+        }
+        
+        .completion-text {
+            color: var(--dark);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .main-container {
+                height: calc(100vh - 20px);
+                padding: 5px 0;
+            }
+            
+            .card-container {
+                height: 40vh;
+                min-height: 250px;
+            }
+            
+            .term {
+                font-size: 1.8rem;
+            }
+            
+            .definition {
+                font-size: 1.4rem;
+            }
+            
+            .emoji {
+                font-size: 2.5rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.8rem;
+                padding: 8px 15px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .welcome-emoji {
+                font-size: 3rem;
+            }
+            
+            .start-btn {
+                padding: 15px 30px;
+                font-size: 1.3rem;
+                min-width: 220px;
+            }
+            
+            .button-container {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            
+            .stats {
+                gap: 10px;
+            }
+            
+            .stat-box {
+                padding: 10px;
+                max-width: 120px;
+            }
+            
+            .stat-number {
+                font-size: 1.4rem;
+            }
+            
+            .stat-label {
+                font-size: 0.75rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .card-container {
+                height: 35vh;
+                min-height: 220px;
+            }
+            
+            .term {
+                font-size: 1.6rem;
+            }
+            
+            .definition {
+                font-size: 1.2rem;
+            }
+            
+            .emoji {
+                font-size: 2.2rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.5rem;
+                padding: 6px 12px;
+                letter-spacing: 0.5px;
+            }
+            
+            .welcome-title::before {
+                height: 5px;
+                bottom: 3px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1rem;
+            }
+            
+            .welcome-emoji {
+                font-size: 2.5rem;
+            }
+            
+            .start-btn {
+                padding: 12px 25px;
+                font-size: 1.1rem;
+                min-width: 200px;
+            }
+            
+            .button-container {
+                flex-wrap: wrap;
+            }
+            
+            .btn {
+                min-width: calc(50% - 5px);
+                margin-bottom: 5px;
+            }
+            
+            .stats {
+                flex-wrap: wrap;
+            }
+            
+            .stat-box {
+                min-width: calc(33.333% - 10px);
+                max-width: none;
+            }
+            
+            .progress-bar {
+                height: 15px;
+            }
+            
+            .progress-text {
+                font-size: 0.8rem;
+            }
+            
+            .welcome-container {
+                padding: 30px 20px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .card-container {
+                height: 35vh;
+                min-height: 200px;
+            }
+            
+            .term {
+                font-size: 1.5rem;
+            }
+            
+            .definition {
+                font-size: 1.1rem;
+            }
+            
+            .emoji {
+                font-size: 2rem;
+            }
+            
+            .button-container {
+                margin-top: 5px;
+            }
+            
+            .stats {
+                margin-top: 10px;
+            }
+            
+            .welcome-container {
+                padding: 25px 20px;
+            }
+            
+            .welcome-title {
+                font-size: 1.6rem;
+                margin-bottom: 15px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+            
+            .welcome-emoji {
+                font-size: 2.5rem;
+                margin-bottom: 15px;
+            }
+            
+            .start-btn {
+                padding: 12px 25px;
+                font-size: 1.1rem;
+                min-width: 180px;
+            }
+        }
+        
+        /* Портретная ориентация на мобильных */
+        @media (max-height: 700px) and (orientation: portrait) {
+            .card-container {
+                height: 38vh;
+            }
+            
+            .button-container {
+                margin-top: 8px;
+            }
+            
+            .stats {
+                margin-top: 12px;
+            }
+        }
+        
+        /* Ландшафтная ориентация */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .main-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                justify-content: center;
+                padding-top: 5px;
+            }
+            
+            .header {
+                width: 100%;
+                order: 1;
+                margin-bottom: 5px;
+            }
+            
+            .card-container {
+                width: 60%;
+                height: 65vh;
+                order: 2;
+                margin: 0 10px;
+            }
+            
+            .button-container {
+                width: 35%;
+                order: 3;
+                flex-direction: column;
+                gap: 8px;
+                margin-top: 0;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .stats {
+                width: 100%;
+                order: 4;
+                margin-top: 8px;
+            }
+            
+            /* Для приветственного экрана в ландшафтном режиме */
+            .welcome-container {
+                padding: 30px;
+            }
+            
+            .welcome-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон с животными -->
+    <div class="bg-animals" id="bgAnimals"></div>
+    
+    <!-- Конфетти -->
+    <div id="confettiContainer"></div>
+    
+    <!-- Приветственное сообщение -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="welcome-container">
+            <div class="welcome-content">
+                <div class="welcome-emoji">🦁🐘🦅🐻</div>
+                <h1 class="welcome-title">Живые карточки: Учим животных!</h1>
+                <div class="welcome-subtitle">Нажимай на карточку, чтобы перевернуть и узнать новое!</div>
+                <button class="start-btn" id="startBtn">
+                    <i class="fas fa-play btn-emoji"></i> Начать учиться!
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Сообщение о завершении -->
+    <div class="completion-message" id="completionMessage">
+        <div class="completion-title">🎉 Поздравляем! 🎉</div>
+        <div class="completion-text">Вы изучили все карточки о животных! Молодец!</div>
+        <button class="close-btn" id="closeMessageBtn">Продолжить учиться</button>
+    </div>
+    
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <!-- Заголовок и прогресс бар -->
+        <div class="header" id="header">                
+            <!-- Прогресс бар -->
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-text">
+                    <span>Прогресс:</span>
+                    <span id="progressText">1/8</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Карточка -->
+        <div class="card-container" id="cardContainer">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <div class="emoji" id="frontEmoji">🦁</div>
+                    <div class="term" id="term">Хищники</div>
+                    <div class="hint">Нажми, чтобы перевернуть!</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="emoji" id="backEmoji">🍖</div>
+                    <div class="definition" id="definition">Животные, которые охотятся на других животных и питаются их мясом.</div>
+                    <div class="hint">Нажми, чтобы вернуться!</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Кнопки -->
+        <div class="button-container" id="buttonContainer">
+            <button class="btn btn-prev" id="prevBtn">
+                <i class="fas fa-arrow-left btn-emoji"></i> Назад
+            </button>
+            <button class="btn btn-flip" id="flipBtn">
+                <i class="fas fa-sync-alt btn-emoji"></i> Перевернуть
+            </button>
+            <button class="btn btn-next" id="nextBtn">
+                <i class="fas fa-arrow-right btn-emoji"></i> Далее
+            </button>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats" id="statsContainer">
+            <div class="stat-box">
+                <div class="stat-number" id="cardNumber">1</div>
+                <div class="stat-label">Карточка</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="totalCards">8</div>
+                <div class="stat-label">Всего</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="flipsCount">0</div>
+                <div class="stat-label">Перевороты</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                term: "Хищники",
+                definition: "Животные, которые охотятся на других животных и питаются их мясом.",
+                frontEmoji: "🦁",
+                backEmoji: "🍖"
+            },
+            {
+                term: "Травоядные",
+                definition: "Животные, которые питаются только растениями: травой, листьями, плодами.",
+                frontEmoji: "🦒",
+                backEmoji: "🌿"
+            },
+            {
+                term: "Всеядные",
+                definition: "Животные, которые едят и растения, и других животных.",
+                frontEmoji: "🐻",
+                backEmoji: "🍽️"
+            },
+            {
+                term: "Млекопитающие",
+                definition: "Животные, которые кормят своих детёнышей молоком. Часто имеют шерсть.",
+                frontEmoji: "🐘",
+                backEmoji: "🥛"
+            },
+            {
+                term: "Птицы",
+                definition: "Животные с перьями, крыльями и клювом. Большинство умеет летать.",
+                frontEmoji: "🦅",
+                backEmoji: "🐤"
+            },
+            {
+                term: "Насекомые",
+                definition: "Маленькие животные с шестью ногами. Тело разделено на голову, грудь и брюшко.",
+                frontEmoji: "🦋",
+                backEmoji: "🐜"
+            },
+            {
+                term: "Миграция",
+                definition: "Перемещение животных на большие расстояния в другое место в определённое время года.",
+                frontEmoji: "🐟",
+                backEmoji: "🗺️"
+            },
+            {
+                term: "Среда обитания",
+                definition: "Место, где живёт животное: лес, водоём, пустыня или другое.",
+                frontEmoji: "🌳",
+                backEmoji: "🏠"
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let flipsCount = 0;
+        let lastCardFlipped = false;
+        
+        // Элементы DOM
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const header = document.getElementById('header');
+        const cardContainer = document.getElementById('cardContainer');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const statsContainer = document.getElementById('statsContainer');
+        
+        const cardElement = document.getElementById('card');
+        const termElement = document.getElementById('term');
+        const definitionElement = document.getElementById('definition');
+        const frontEmojiElement = document.getElementById('frontEmoji');
+        const backEmojiElement = document.getElementById('backEmoji');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const flipBtn = document.getElementById('flipBtn');
+        const cardNumberElement = document.getElementById('cardNumber');
+        const totalCardsElement = document.getElementById('totalCards');
+        const flipsCountElement = document.getElementById('flipsCount');
+        const bgAnimals = document.getElementById('bgAnimals');
+        const confettiContainer = document.getElementById('confettiContainer');
+        const completionMessage = document.getElementById('completionMessage');
+        const closeMessageBtn = document.getElementById('closeMessageBtn');
+        
+        // Функция для начала обучения
+        function startLearning() {
+            // Прячем приветственное сообщение
+            welcomeOverlay.style.opacity = '0';
+            setTimeout(() => {
+                welcomeOverlay.style.display = 'none';
+            }, 500);
+            
+            // Показываем основные элементы
+            header.style.display = 'block';
+            cardContainer.style.display = 'block';
+            buttonContainer.style.display = 'flex';
+            statsContainer.style.display = 'flex';
+            
+            // Анимация появления
+            setTimeout(() => {
+                header.style.animation = 'bounceIn 0.8s ease-out';
+                cardContainer.style.animation = 'bounceIn 0.8s ease-out 0.2s both';
+                buttonContainer.style.animation = 'bounceIn 0.8s ease-out 0.4s both';
+                statsContainer.style.animation = 'bounceIn 0.8s ease-out 0.6s both';
+            }, 100);
+        }
+        
+        // Создаем анимированных животных на фоне
+        function createBackgroundAnimals() {
+            const animals = ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵"];
+            
+            for (let i = 0; i < 15; i++) {
+                const animal = document.createElement('div');
+                animal.className = 'animal-emoji';
+                animal.textContent = animals[Math.floor(Math.random() * animals.length)];
+                animal.style.left = `${Math.random() * 100}%`;
+                animal.style.animationDelay = `${Math.random() * 15}s`;
+                animal.style.fontSize = `${Math.random() * 1.5 + 1}rem`;
+                bgAnimals.appendChild(animal);
+            }
+        }
+        
+        // Создаем конфетти-салют
+        function createFireworkSalute() {
+            const colors = [
+                ['#FF6B8B', '#FF8EAB', '#FFD166'],
+                ['#6AC5F2', '#8FD3F4', '#B9E6FF'],
+                ['#FFD166', '#FFE194', '#FFEEB6'],
+                ['#06D6A0', '#0ACF83', '#4DE0B0'],
+                ['#26547C', '#3A7CB1', '#6AC5F2'],
+                ['#9D4EDD', '#B57CE7', '#D4B2F0']
+            ];
+            
+            // Создаем несколько салютов
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    createSingleFirework(colors[i % colors.length]);
+                }, i * 300);
+            }
+        }
+        
+        // Создаем один салют
+        function createSingleFirework(colors) {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            
+            const x = Math.random() * 80 + 10; // 10% to 90%
+            const initialY = 120;
+            const finalY = Math.random() * 80 + 10;
+            const size = Math.random() * 30 + 15;
+            const size1 = size * 0.3;
+            const size2 = size * 0.7;
+            
+            firework.style.setProperty('--x', `${x}vw`);
+            firework.style.setProperty('--initialY', `${initialY}vh`);
+            firework.style.setProperty('--finalY', `${finalY}vh`);
+            firework.style.setProperty('--size', `${size}vmin`);
+            firework.style.setProperty('--size-1', `${size1}vmin`);
+            firework.style.setProperty('--size-2', `${size2}vmin`);
+            firework.style.setProperty('--c1', colors[0]);
+            firework.style.setProperty('--c2', colors[1]);
+            firework.style.setProperty('--c3', colors[2]);
+            
+            confettiContainer.appendChild(firework);
+            
+            // Удаляем после анимации
+            setTimeout(() => {
+                if (firework.parentNode) {
+                    firework.parentNode.removeChild(firework);
+                }
+            }, 2000);
+        }
+        
+        // Простое конфетти
+        function createConfetti() {
+            const colors = ['#FF6B8B', '#6AC5F2', '#FFD166', '#06D6A0', '#26547C', '#9D4EDD'];
+            
+            for (let i = 0; i < 70; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = `${Math.random() * 10 + 3}px`;
+                confetti.style.height = `${Math.random() * 10 + 3}px`;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.opacity = '1';
+                
+                confettiContainer.appendChild(confetti);
+                
+                // Анимация падения
+                const animation = confetti.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 1500,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                animation.onfinish = () => {
+                    if (confetti.parentNode) {
+                        confetti.parentNode.removeChild(confetti);
+                    }
+                };
+            }
+        }
+        
+        function updateCard() {
+            const card = flashcards[currentCardIndex];
+            termElement.textContent = card.term;
+            definitionElement.textContent = card.definition;
+            frontEmojiElement.textContent = card.frontEmoji;
+            backEmojiElement.textContent = card.backEmoji;
+            
+            // Обновляем прогресс
+            const progressPercent = ((currentCardIndex + 1) / flashcards.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            progressText.textContent = `${currentCardIndex + 1}/${flashcards.length}`;
+            
+            // Обновляем статистику
+            cardNumberElement.textContent = currentCardIndex + 1;
+            totalCardsElement.textContent = flashcards.length;
+            flipsCountElement.textContent = flipsCount;
+            
+            // Сбрасываем карточку в неперевернутое состояние
+            cardElement.classList.remove('flipped');
+            
+            // Анимация смены карточки
+            cardElement.style.animation = 'none';
+            setTimeout(() => {
+                cardElement.style.animation = 'bounceIn 0.8s ease-out';
+            }, 10);
+            
+            // Обновляем состояние кнопок
+            prevBtn.disabled = currentCardIndex === 0;
+            prevBtn.style.opacity = currentCardIndex === 0 ? '0.6' : '1';
+            prevBtn.style.cursor = currentCardIndex === 0 ? 'not-allowed' : 'pointer';
+            
+            nextBtn.disabled = currentCardIndex === flashcards.length - 1;
+            nextBtn.style.opacity = currentCardIndex === flashcards.length - 1 ? '0.6' : '1';
+            nextBtn.style.cursor = currentCardIndex === flashcards.length - 1 ? 'not-allowed' : 'pointer';
+        }
+        
+        function nextCard() {
+            // Анимация кнопки
+            animateButton(nextBtn);
+            
+            currentCardIndex = (currentCardIndex + 1) % flashcards.length;
+            updateCard();
+            
+            // Если вернулись к первой карточке после последней
+            if (currentCardIndex === 0 && lastCardFlipped) {
+                showCompletionMessage();
+            }
+        }
+        
+        function prevCard() {
+            if (currentCardIndex === 0) return;
+            
+            // Анимация кнопки
+            animateButton(prevBtn);
+            
+            currentCardIndex = (currentCardIndex - 1 + flashcards.length) % flashcards.length;
+            updateCard();
+        }
+        
+        function flipCard() {
+            // Увеличиваем счетчик переворотов
+            flipsCount++;
+            flipsCountElement.textContent = flipsCount;
+            
+            // Переворачиваем карточку
+            cardElement.classList.toggle('flipped');
+            
+            // Анимация кнопки
+            animateButton(flipBtn);
+            
+            // Если это последняя карточка и она была перевернута
+            if (currentCardIndex === flashcards.length - 1 && cardElement.classList.contains('flipped') && !lastCardFlipped) {
+                lastCardFlipped = true;
+                // Запускаем салют из конфетти
+                setTimeout(() => {
+                    createFireworkSalute();
+                    createConfetti();
+                    // Показываем сообщение о завершении
+                    setTimeout(showCompletionMessage, 1500);
+                }, 500);
+            }
+            
+            // Звуковой эффект (виброотклик на мобильных)
+            if (navigator.vibrate) {
+                navigator.vibrate(20);
+            }
+        }
+        
+        function animateButton(button) {
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 150);
+        }
+        
+        function showCompletionMessage() {
+            completionMessage.classList.add('show');
+            completionMessage.style.display = 'block';
+        }
+        
+        function hideCompletionMessage() {
+            completionMessage.classList.remove('show');
+            setTimeout(() => {
+                completionMessage.style.display = 'none';
+            }, 500);
+        }
+        
+        // Инициализация
+        createBackgroundAnimals();
+        updateCard();
+        
+        // Обработчики событий
+        startBtn.addEventListener('click', startLearning);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        flipBtn.addEventListener('click', flipCard);
+        closeMessageBtn.addEventListener('click', hideCompletionMessage);
+        
+        // Клик на карточку для переворота
+        cardElement.addEventListener('click', flipCard);
+        
+        // Навигация с помощью клавиатуры
+        document.addEventListener('keydown', function(event) {
+            // Если видно приветственное сообщение, пробел или Enter начинают обучение
+            if (welcomeOverlay.style.display !== 'none') {
+                if (event.key === ' ' || event.key === 'Enter') {
+                    startLearning();
+                    event.preventDefault();
+                }
+                return;
+            }
+            
+            // Основная навигация
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                nextCard();
+                event.preventDefault();
+            } else if (event.key === 'ArrowLeft') {
+                prevCard();
+                event.preventDefault();
+            } else if (event.key === 'Enter' || event.key === 'f') {
+                flipCard();
+                event.preventDefault();
+            } else if (event.key === 'Escape') {
+                hideCompletionMessage();
+            }
+        });
+        
+        // Добавляем звуковые эффекты при наведении на кнопки
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                if (!this.disabled) {
+                    this.style.transform = 'translateY(-3px) scale(1.05)';
+                }
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                if (!this.disabled) {
+                    this.style.transform = 'translateY(0) scale(1)';
+                }
+            });
+        });
+        
+        // Интерактивные животные на фоне при клике
+        bgAnimals.addEventListener('click', function(e) {
+            if (e.target.classList.contains('animal-emoji')) {
+                e.target.style.transform = 'scale(1.3)';
+                e.target.style.transition = 'transform 0.3s';
+                
+                setTimeout(() => {
+                    e.target.style.transform = '';
+                }, 300);
+            }
+        });
+        
+        // Автоматически подстраиваем размеры при загрузке и изменении размера окна
+        function adjustLayout() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+            
+            // Динамически регулируем высоту карточки
+            const headerHeight = header.offsetHeight || 60;
+            const buttonHeight = buttonContainer.offsetHeight || 70;
+            const statsHeight = statsContainer.offsetHeight || 70;
+            const padding = 40;
+            
+            const availableHeight = window.innerHeight - headerHeight - buttonHeight - statsHeight - padding;
+            const cardContainerElement = document.querySelector('.card-container');
+            
+            if (cardContainerElement) {
+                const cardHeight = Math.min(Math.max(availableHeight * 0.5, 220), 400);
+                cardContainerElement.style.height = `${cardHeight}px`;
+                
+                // Также регулируем размер шрифта в зависимости от высоты карточки
+                if (cardHeight < 250) {
+                    cardContainerElement.querySelector('.term').style.fontSize = '1.5rem';
+                    cardContainerElement.querySelector('.definition').style.fontSize = '1.1rem';
+                    cardContainerElement.querySelector('.emoji').style.fontSize = '2rem';
+                } else if (cardHeight < 300) {
+                    cardContainerElement.querySelector('.term').style.fontSize = '1.8rem';
+                    cardContainerElement.querySelector('.definition').style.fontSize = '1.3rem';
+                    cardContainerElement.querySelector('.emoji').style.fontSize = '2.5rem';
+                }
+            }
+        }
+        
+        // Вызываем при загрузке и изменении размера окна
+        window.addEventListener('load', adjustLayout);
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        
+        // Вызываем один раз при старте
+        setTimeout(adjustLayout, 100);
+    </script>
+</body>
+</html>
